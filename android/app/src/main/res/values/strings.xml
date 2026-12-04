@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">izyday</string>
+
+    <!-- Первый запуск -->
+    <string name="welcome_title">Привет! Это izyday</string>
+    <string name="welcome_text">Расписание твоей группы всегда под рукой: что сейчас, что дальше и где. Работает без интернета, а если сайт ошибся — исправь пару сам.</string>
+    <string name="welcome_start">Начать</string>
+    <string name="pick_faculty">Факультет</string>
+    <string name="pick_course">Курс</string>
+    <string name="pick_group">Группа</string>
+    <string name="course_n">%1$d курс</string>
+    <string name="group_n">Группа %1$s</string>
+    <string name="group_title">%1$s · %2$d курс · гр. %3$s</string>
+    <string name="loading">Загрузка…</string>
+    <string name="retry">Повторить</string>
+    <string name="no_internet_first">Для первой загрузки нужен интернет</string>
+
+    <!-- Вкладки -->
+    <string name="tab_today">Сегодня</string>
+    <string name="tab_week">Неделя</string>
+    <string name="tab_buildings">Корпуса</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Сегодня -->
+    <string name="now_label">Сейчас</string>
+    <string name="next_label">Следующая</string>
+    <string name="until">до %1$s</string>
+    <string name="in_minutes">через %1$s</string>
+    <string name="left_minutes">осталось %1$s</string>
+    <string name="minutes_short">%1$d мин</string>
+    <string name="hours_minutes_short">%1$d ч %2$d мин</string>
+    <string name="no_more_today">Пар сегодня больше нет</string>
+    <string name="last_today">Это последняя пара сегодня</string>
+    <string name="next_day_first">%1$s первая в %2$s</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="no_lessons_ahead">Впереди пар не видно</string>
+    <string name="today_all">Все пары сегодня</string>
+    <string name="updated_at">Обновлено: %1$s</string>
+    <string name="never_updated">Ещё не обновлялось</string>
+    <string name="stale_warning">Данные старше 8 дней — подключитесь к интернету</string>
+    <string name="sync_failed">Не удалось обновить: %1$s</string>
+    <string name="announcement">Объявление</string>
+
+    <!-- Неделя -->
+    <string name="week_range">%1$s – %2$s</string>
+    <string name="prev_week">Предыдущая неделя</string>
+    <string name="next_week">Следующая неделя</string>
+    <string name="this_week">Эта неделя</string>
+    <string name="week_empty">На эту неделю пар нет</string>
+    <string name="week_not_loaded">Эта неделя ещё не загружена</string>
+    <string name="add_lesson">Добавить пару</string>
+
+    <!-- Метки -->
+    <string name="badge_edited">изменено вручную</string>
+    <string name="badge_conflict">⚠ на сайте изменилось</string>
+    <string name="badge_orphan">перенесённая мной</string>
+    <string name="badge_custom">своя пара</string>
+    <string name="badge_cancelled">отменена</string>
+    <string name="badge_exam">экзамен</string>
+
+    <!-- Пара -->
+    <string name="lesson_when">Когда</string>
+    <string name="lesson_where">Где</string>
+    <string name="lesson_address">Адрес</string>
+    <string name="lesson_teacher">Преподаватель</string>
+    <string name="lesson_topic">Тема</string>
+    <string name="lesson_note">Заметка</string>
+    <string name="lesson_source">Как на сайте</string>
+    <string name="lesson_stream">Поток: %1$d групп</string>
+    <string name="edit">Изменить</string>
+    <string name="reset_edit">Сбросить мою правку</string>
+    <string name="delete">Удалить</string>
+    <string name="open_map">Открыть адрес в 2ГИС / картах</string>
+    <string name="conflict_title">Сайт изменил эту пару после вашей правки</string>
+    <string name="conflict_site_now">Сейчас на сайте: %1$s</string>
+    <string name="keep_mine">Оставить мою правку</string>
+    <string name="accept_site">Принять сайт</string>
+    <string name="orphan_text">Этой пары больше нет на сайте. Показана ваша версия.</string>
+    <string name="close">Закрыть</string>
+    <string name="no_maps">Не нашлось приложения карт</string>
+
+    <!-- Редактирование -->
+    <string name="edit_title">Правка пары</string>
+    <string name="new_lesson_title">Новая пара</string>
+    <string name="field_subject">Предмет</string>
+    <string name="field_type">Тип (лекция, практика…)</string>
+    <string name="field_date">Дата</string>
+    <string name="field_start">Начало (ЧЧ:ММ)</string>
+    <string name="field_end">Конец (ЧЧ:ММ)</string>
+    <string name="field_building">Корпус</string>
+    <string name="field_room">Аудитория</string>
+    <string name="field_address">Адрес</string>
+    <string name="field_teacher">Преподаватель</string>
+    <string name="field_note">Заметка</string>
+    <string name="field_cancelled">Пару отменили</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="bad_time">Время в формате 08:00</string>
+    <string name="bad_order">Конец раньше начала</string>
+    <string name="need_subject">Укажите предмет</string>
+
+    <!-- Корпуса -->
+    <string name="buildings_hint">Адреса корпусов: нажмите, чтобы исправить или добавить</string>
+    <string name="no_address">адрес не указан</string>
+    <string name="buildings_empty">Корпуса появятся после загрузки расписания</string>
+    <string name="building_edit_title">%1$s</string>
+
+    <!-- Настройки -->
+    <string name="settings_group">Группа</string>
+    <string name="change_group">Сменить группу</string>
+    <string name="sync_now">Обновить расписание сейчас</string>
+    <string name="about">О приложении</string>
+    <string name="about_text">izyday %1$s. Неофициальное приложение: расписание берётся с открытого сайта академии. Вопросы и покупка кода: Telegram @%2$s</string>
+    <string name="update_available">Доступна новая версия</string>
+    <string name="download">Скачать</string>
+
+    <!-- Дорога -->
+    <string name="road_title">Дорога</string>
+    <string name="road_hint">Укажите, сколько вы добираетесь до корпусов — приложение подскажет, когда выходить.</string>
+    <string name="road_mode">Как обычно добираетесь</string>
+    <string name="mode_walk">Пешком</string>
+    <string name="mode_bus">Автобус / маршрутка</string>
+    <string name="mode_taxi">Такси</string>
+    <string name="mode_car">Своя машина</string>
+    <string name="road_margin">Запас времени, мин</string>
+    <string name="road_margin_short">запас %1$d мин</string>
+    <string name="road_transfer">Переезд между корпусами, мин</string>
+    <string name="road_pairs">Переезд для пары корпусов</string>
+    <string name="road_pair_add">Добавить</string>
+    <string name="road_pair_from">Откуда</string>
+    <string name="road_pair_to">Куда</string>
+    <string name="minutes_field">Минут</string>
+    <string name="road_not_set">не настроена</string>
+    <string name="skip">Пропустить</string>
+    <string name="next">Далее</string>
+    <string name="done">Готово</string>
+    <string name="field_travel_home">Из дома, мин</string>
+    <string name="field_routes">Маршруты (например: №7, №265)</string>
+    <string name="building_travel">%1$d мин из дома</string>
+    <string name="leave_at">Выйти в %1$s</string>
+    <string name="leave_now_after">Выйти сразу после пары</string>
+    <string name="route">Маршрут</string>
+
+    <!-- Виджет -->
+    <string name="widget_description">Сейчас и следующая пара, когда выходить</string>
+    <string name="widget_pick_group">Откройте приложение и выберите группу</string>
+    <string name="widget_now_until">Сейчас · до %1$s</string>
+    <string name="widget_next_at">Следующая · %1$s</string>
+    <string name="widget_then">Далее %1$s · %2$s</string>
+    <string name="widget_leave_at">Выйти в %1$s</string>
+    <string name="widget_in">через</string>
+    <string name="widget_add_title">Виджет на главный экран</string>
+    <string name="widget_add_text">Виджет показывает текущую и следующую пару и когда выходить — не нужно открывать приложение.</string>
+    <string name="widget_add">Добавить виджет</string>
+    <string name="widget_not_supported">Добавьте виджет вручную: долгое нажатие на главном экране → Виджеты → izyday</string>
+
+    <!-- Уведомления -->
+    <string name="notifications">Уведомления</string>
+    <string name="notify_leave">Напоминать, когда выходить</string>
+    <string name="notify_leave_sub">Примерно за 10 минут до выхода (нужна настроенная дорога)</string>
+    <string name="notify_changes">Сообщать об изменениях в расписании</string>
+    <string name="ch_leave">Пора выходить</string>
+    <string name="ch_changes">Изменения расписания</string>
+    <string name="notif_leave_title">Скоро выходить</string>
+    <string name="notif_leave_text">Выйти в %1$s на «%2$s» (%3$s)</string>
+    <plurals name="notif_changed_title">
+        <item quantity="one">Расписание изменилось: %1$d пара</item>
+        <item quantity="few">Расписание изменилось: %1$d пары</item>
+        <item quantity="many">Расписание изменилось: %1$d пар</item>
+        <item quantity="other">Расписание изменилось: %1$d пары</item>
+    </plurals>
+
+    <!-- Доступ -->
+    <string name="pay_trial_over">Пробный период закончился</string>
+    <string name="pay_trial_over_text">Чтобы и дальше пользоваться расписанием и виджетом, введите код активации.</string>
+    <string name="pay_license_over">Срок кода закончился</string>
+    <string name="pay_license_over_text">Код действовал 12 месяцев. Чтобы продолжить, введите новый код.</string>
+    <string name="pay_missing">Нужен интернет</string>
+    <string name="pay_missing_text">Подключитесь к интернету, чтобы начать бесплатный пробный период (3 дня).</string>
+    <string name="pay_clock">Проверьте дату и время</string>
+    <string name="pay_clock_text">Похоже, часы телефона переведены назад. Подключитесь к интернету — приложение сверит время с сервером.</string>
+    <string name="pay_invalid">Доступ не подтверждён</string>
+    <string name="pay_invalid_text">Не удалось проверить лицензию. Введите код ещё раз — если он уже активирован на этом телефоне, доступ вернётся с прежним сроком.</string>
+    <string name="pay_enter_code">Ввести код</string>
+    <string name="pay_enter_code_text">Код откроет приложение на 12 месяцев с момента ввода. Работает на одном телефоне.</string>
+    <string name="pay_check_online">Проверить подключение</string>
+    <string name="pay_price">Код: %1$d %2$s на %3$s</string>
+    <string name="pay_how">Напишите в Telegram — пришлём код после оплаты.</string>
+    <string name="pay_telegram">Написать @%1$s</string>
+    <string name="pay_code_field">Код активации</string>
+    <string name="pay_activate">Активировать</string>
+    <string name="pay_data_safe">Ваши правки и настройки сохранены и вернутся после активации.</string>
+    <string name="banner_trial">Пробный период: осталось %1$d дн.</string>
+    <string name="banner_license_ends">Код закончится через %1$d дн.</string>
+    <string name="banner_renew">Продлить</string>
+    <string name="license_title">Доступ</string>
+    <string name="license_until">Код действует до %1$s</string>
+    <string name="license_trial_until">Пробный период до %1$s</string>
+    <string name="widget_locked">Пробный период закончился — введите код</string>
+    <string name="widget_locked_other">Откройте приложение, чтобы продолжить</string>
+</resources>

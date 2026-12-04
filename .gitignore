@@ -1,0 +1,13 @@
+# Секреты и коды — никогда не коммитить
+codes/
+*.keystore
+*.jks
+.dev.vars
+keys/
+node_modules/
+.wrangler/
+build/
+.gradle/
+local.properties
+.dev.pubkey
+.env

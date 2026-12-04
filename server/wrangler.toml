@@ -1,0 +1,19 @@
+name = "izyday-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "izyday"
+# заменить на id из `wrangler d1 create izyday` перед деплоем
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[triggers]
+# Пн/Ср/Пт 00:00–05:50 по Бишкеку (UTC+6) = Вс/Вт/Чт 18:00–23:50 UTC, каждые 10 минут — порциями
+crons = ["*/10 18-23 * * SUN,TUE,THU"]
+
+[vars]
+SOURCE_BASE = "https://www.kgma.kg"
+USER_AGENT = "izyday-bot/1.0 (student schedule app; Telegram @errrrmek)"
+
+# Секреты (wrangler secret put ...): ADMIN_TOKEN, SIGNING_KEY
