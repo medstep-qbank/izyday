@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- фон виджета: тот же градиент, что у главной карточки -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#5B4BFF" android:centerColor="#8A52FF" android:endColor="#C057FF" android:type="linear" />
+    <corners android:radius="24dp" />
+</shape>

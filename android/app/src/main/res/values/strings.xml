@@ -101,7 +101,7 @@
     <string name="need_subject">Укажите предмет</string>
 
     <!-- Корпуса -->
-    <string name="buildings_hint">Адреса корпусов: нажмите, чтобы исправить или добавить</string>
+    <string name="buildings_hint">Адреса, время в пути и маршруты</string>
     <string name="no_address">адрес не указан</string>
     <string name="buildings_empty">Корпуса появятся после загрузки расписания</string>
     <string name="building_edit_title">%1$s</string>
@@ -171,4 +171,23 @@
         <item quantity="other">Расписание изменилось: %1$d пары</item>
     </plurals>
 
+
+    <!-- Новый дизайн -->
+    <string name="greet_night">Доброй ночи</string>
+    <string name="greet_morning">Доброе утро</string>
+    <string name="greet_day">Добрый день</string>
+    <string name="greet_evening">Добрый вечер</string>
+    <string name="now_going">Сейчас идёт</string>
+    <string name="next_pair_at">Следующая пара · %1$s</string>
+    <string name="until_start">до начала</string>
+    <string name="leave_now">пора выходить!</string>
+    <string name="free">Свободно</string>
+    <string name="no_more_today_fun">Пар сегодня больше нет 🎉</string>
+    <string name="no_today_fun">Сегодня пар нет 🌿</string>
+    <string name="later">Дальше</string>
+    <string name="today_section">Сегодня</string>
+    <string name="updated_short">обновлено %1$s</string>
+    <string name="no_lessons_today">На сегодня пар нет</string>
+    <string name="day_empty">В этот день пар нет</string>
+    <string name="week_title">Неделя</string>
 </resources>

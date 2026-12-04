@@ -19,6 +19,8 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import androidx.compose.ui.graphics.Color
 import app.izyday.R
 import app.izyday.core.*
 import app.izyday.data.Repo
@@ -67,7 +69,7 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
     )
     Column(
-        GlanceModifier.fillMaxSize().background(GlanceTheme.colors.widgetBackground).cornerRadius(16.dp)
+        GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg)).cornerRadius(24.dp)
             .padding(12.dp).clickable(open),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -96,7 +98,13 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
                 Title(nextToday.subject)
                 if (nextToday.place().isNotEmpty()) Line(nextToday.place())
                 val target = leave?.at ?: BishkekTime.instantOf(nextToday.date, nextToday.startTime)
-                if (leave != null) Line(context.getString(R.string.widget_leave_at, Widgets.fmt(leave.at)))
+                if (leave != null) Box(GlanceModifier.padding(top = 4.dp, bottom = 2.dp)) {
+                    Text(
+                        context.getString(R.string.widget_leave_at, Widgets.fmt(leave.at)),
+                        style = TextStyle(color = ColorProvider(Color.White), fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                        modifier = GlanceModifier.background(ImageProvider(R.drawable.widget_pill)).padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
                 if (target.isAfter(now)) Row(verticalAlignment = Alignment.CenterVertically) {
                     Line(context.getString(R.string.widget_in) + " ")
                     Countdown(context, target, now)
@@ -123,13 +131,13 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
 private fun ShownLesson.place() = listOfNotNull(building, room).joinToString(", ")
 
 @Composable private fun Label(t: String) =
-    Text(t, style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+    Text(t.uppercase(), style = TextStyle(color = ColorProvider(Color(0xD9FFFFFF)), fontSize = 11.sp, fontWeight = FontWeight.Bold), maxLines = 1)
 
 @Composable private fun Title(t: String) =
-    Text(t, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold), maxLines = 2)
+    Text(t, style = TextStyle(color = ColorProvider(Color.White), fontSize = 17.sp, fontWeight = FontWeight.Bold), maxLines = 2)
 
 @Composable private fun Line(t: String, maxLines: Int = 1) =
-    Text(t, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp), maxLines = maxLines)
+    Text(t, style = TextStyle(color = ColorProvider(Color(0xE6FFFFFF)), fontSize = 13.sp), maxLines = maxLines)
 
 /** Живой обратный отсчёт без пробуждений приложения: его ведёт сам лаунчер (Chronometer). */
 @Composable

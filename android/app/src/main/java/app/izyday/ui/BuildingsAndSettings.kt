@@ -37,7 +37,7 @@ fun BuildingsScreen(vm: AppViewModel) {
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
 
     LazyColumn(Modifier.fillMaxSize()) {
-        item { Text(stringResource(R.string.buildings_hint), Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall) }
+        item { ScreenHeader(stringResource(R.string.tab_buildings), stringResource(R.string.buildings_hint), vm) }
         if (names.isEmpty()) item { Text(stringResource(R.string.buildings_empty), Modifier.padding(16.dp)) }
         items(names.toList()) { n ->
             val b = saved[n]
@@ -103,6 +103,7 @@ fun SettingsScreen(vm: AppViewModel, onChangeGroup: () -> Unit) {
     }
 
     LazyColumn(Modifier.fillMaxSize()) {
+        item { ScreenHeader(stringResource(R.string.tab_settings), settings?.groupTitle.orEmpty(), vm) }
         item { SyncStatus(vm) }
         item {
             ListItem(
