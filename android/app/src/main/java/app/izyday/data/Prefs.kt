@@ -23,9 +23,6 @@ data class Settings(
     val setupDone: Boolean = false, // пройдены шаги «дорога» и «виджет» первого запуска
     val notifyLeave: Boolean = false,
     val notifyChanges: Boolean = false,
-    val token: String? = null,      // подписанный сервером токен (пробный или лицензия)
-    val clockOffset: Long = 0,      // серверное время − время телефона, мс
-    val maxSeen: Long = 0,          // максимальное «правильное» время, которое видело приложение
 )
 
 class Prefs(private val context: Context) {
@@ -38,9 +35,6 @@ class Prefs(private val context: Context) {
         val setupDone = booleanPreferencesKey("setupDone")
         val notifyLeave = booleanPreferencesKey("notifyLeave")
         val notifyChanges = booleanPreferencesKey("notifyChanges")
-        val token = stringPreferencesKey("token")
-        val clockOffset = longPreferencesKey("clockOffset")
-        val maxSeen = longPreferencesKey("maxSeen")
     }
 
     val settings: Flow<Settings> = context.store.data.map {
@@ -48,7 +42,6 @@ class Prefs(private val context: Context) {
             groupId = it[K.group], groupTitle = it[K.title] ?: "", lastSync = it[K.lastSync] ?: 0, metaJson = it[K.meta],
             road = it[K.road]?.let { r -> runCatching { json.decodeFromString<Road>(r) }.getOrNull() } ?: Road(),
             setupDone = it[K.setupDone] ?: false, notifyLeave = it[K.notifyLeave] ?: false, notifyChanges = it[K.notifyChanges] ?: false,
-            token = it[K.token], clockOffset = it[K.clockOffset] ?: 0, maxSeen = it[K.maxSeen] ?: 0,
         )
     }
 
@@ -61,14 +54,5 @@ class Prefs(private val context: Context) {
     suspend fun setSetupDone() = context.store.edit { it[K.setupDone] = true }
     suspend fun setNotifyLeave(v: Boolean) = context.store.edit { it[K.notifyLeave] = v }
     suspend fun setNotifyChanges(v: Boolean) = context.store.edit { it[K.notifyChanges] = v }
-    suspend fun setToken(t: String) = context.store.edit { it[K.token] = t }
 
-    /** Серверное время пришло — поправка часов и «максимальное время» сбрасываются по серверу. */
-    suspend fun setServerTime(serverMs: Long, deviceMs: Long) = context.store.edit {
-        it[K.clockOffset] = serverMs - deviceMs
-        it[K.maxSeen] = serverMs
-    }
-
-    /** Запомнить время, если оно больше уже виденного (защита от перевода часов назад). */
-    suspend fun bumpMaxSeen(ms: Long) = context.store.edit { if (ms > (it[K.maxSeen] ?: 0)) it[K.maxSeen] = ms }
 }

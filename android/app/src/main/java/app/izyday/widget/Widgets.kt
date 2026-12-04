@@ -27,9 +27,7 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 
 /** Всё, что нужно виджету и уведомлениям для расчёта «сейчас / следующая / выйти в». */
-data class Snapshot(val lessons: List<ShownLesson>, val buildings: Map<String, Building>, val road: Road, val license: LicenseStatus, val settings: app.izyday.data.Settings) {
-    val locked get() = license !is LicenseStatus.Active
-}
+data class Snapshot(val lessons: List<ShownLesson>, val buildings: Map<String, Building>, val road: Road)
 
 object Widgets {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -46,7 +44,7 @@ object Widgets {
         val repo = Repo.get(context)
         val s = repo.prefs.current()
         val g = s.groupId ?: return null
-        return Snapshot(repo.schedule(g).first(), repo.buildings.first(), s.road, repo.status(s), s)
+        return Snapshot(repo.schedule(g).first(), repo.buildings.first(), s.road)
     }
 
     /** Перерисовать виджеты и запланировать следующую перерисовку. Безопасно вызывать сколько угодно раз. */
@@ -76,7 +74,7 @@ object Widgets {
         val remindPi = pending(context, ACTION_REMIND)
         am.cancel(refreshPi)
         am.cancel(remindPi)
-        if (snap == null || snap.locked) return // заблокировано — перерисовывать нечего, напоминаний нет
+        if (snap == null) return
 
         val (current, next) = nowAndNext(snap.lessons, now)
         val leave = next?.let { leaveFor(it, snap.lessons, snap.buildings, snap.road) }
@@ -86,7 +84,6 @@ object Widgets {
             next?.let { BishkekTime.instantOf(it.date, it.startTime) },
             leave?.at,
             midnight,
-            (snap.license as? LicenseStatus.Active)?.payload?.expiresAt?.let { Instant.ofEpochMilli(it) }, // конец доступа
         ).filter { it.isAfter(now.plusSeconds(20)) }
         // окно 10 мин — минимум для неточных будильников на Android 12+
         moments.minOrNull()?.let { am.setWindow(AlarmManager.RTC, it.toEpochMilli(), 10 * 60_000, refreshPi) }
@@ -130,7 +127,7 @@ object Widgets {
     }
 
     suspend fun remindLeave(context: Context) {
-        val snap = snapshot(context)?.takeIf { !it.locked } ?: return
+        val snap = snapshot(context) ?: return
         val now = Instant.now()
         val next = nowAndNext(snap.lessons, now).next ?: return
         val leave = leaveFor(next, snap.lessons, snap.buildings, snap.road) ?: return

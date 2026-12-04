@@ -1,9 +1,6 @@
 package app.izyday.data
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.provider.Settings.Secure
-import app.izyday.BuildConfig
 import app.izyday.core.*
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.encodeToString
@@ -41,46 +38,13 @@ class Repo private constructor(private val context: Context) {
     suspend fun refreshMeta(): Meta {
         val m = Api.meta()
         prefs.setMeta(json.encodeToString(m))
-        if (m.serverTime > 0) prefs.setServerTime(m.serverTime, System.currentTimeMillis())
         return m
-    }
-
-    // ---------- лицензия ----------
-
-    /** ANDROID_ID уникален для пары «приложение + устройство» и переживает переустановку при той же подписи APK. */
-    @SuppressLint("HardwareIds")
-    val deviceIdHash: String = License.deviceIdHash(Secure.getString(context.contentResolver, Secure.ANDROID_ID) ?: "unknown")
-
-    fun status(s: Settings, deviceNow: Long = System.currentTimeMillis()): LicenseStatus =
-        License.evaluate(s.token, BuildConfig.PUBLIC_KEY, deviceIdHash, deviceNow + s.clockOffset, s.maxSeen)
-
-    val license: Flow<LicenseStatus> = prefs.settings.map { status(it) }
-
-    /** Сохранить токен; время выдачи — серверное, по нему поправляем часы. */
-    private suspend fun saveToken(token: String) {
-        val p = License.verify(token, BuildConfig.PUBLIC_KEY, deviceIdHash)
-            ?: throw java.io.IOException("Сервер вернул недействительный ответ")
-        prefs.setToken(token)
-        prefs.setServerTime(p.issuedAt, System.currentTimeMillis())
-        Widgets.refreshLater(context)
-    }
-
-    /** Пробный период или (если код уже активирован на этом телефоне) лицензия. Отозванный код здесь же превращается в блокировку. */
-    suspend fun refreshToken() = saveToken(Api.trial(deviceIdHash))
-
-    suspend fun activate(code: String) = saveToken(Api.activate(code, deviceIdHash))
-
-    /** Запомнить текущее время как «виденное» — от него считается перевод часов назад. */
-    suspend fun bumpMaxSeen() {
-        val s = prefs.current()
-        if (status(s) !is LicenseStatus.ClockRollback) prefs.bumpMaxSeen(System.currentTimeMillis() + s.clockOffset)
     }
 
     /** Загрузить текущую и следующую неделю. Бросает IOException, если нет сети/сервера — старые данные не трогаются. */
     suspend fun sync(now: Instant = Instant.now(), notify: Boolean = true): SyncResult {
         val groupId = prefs.current().groupId ?: return SyncResult(emptyList())
         runCatching { refreshMeta() } // цена/адреса не критичны для расписания
-        runCatching { refreshToken() } // продлевает/отзывает доступ, поправляет часы
         val monday = BishkekTime.mondayOf(BishkekTime.today(now))
         val changed = mutableListOf<Lesson>()
         for (m in listOf(monday, monday.plusWeeks(1))) {

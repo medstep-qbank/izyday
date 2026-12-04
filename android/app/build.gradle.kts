@@ -1,8 +1,13 @@
-// Публичный ключ для проверки лицензий: в CI — переменная IZYDAY_PUBLIC_KEY, локально — keys/public.txt.
-// Debug-сборка берёт ключ локального сервера (server/.dev.pubkey).
-fun keyFile(path: String) = rootProject.file(path).takeIf { it.exists() }?.readText()?.trim()
-val releasePublicKey = System.getenv("IZYDAY_PUBLIC_KEY") ?: keyFile("../keys/public.txt") ?: ""
-val debugPublicKey = keyFile("../server/.dev.pubkey") ?: ""
+import java.util.Properties
+
+// Подпись релиза: в GitHub Actions — переменные окружения, локально — keys/keystore.properties.
+val keystoreProps = Properties().apply {
+    rootProject.file("../keys/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun secret(env: String, prop: String): String? = System.getenv(env) ?: keystoreProps.getProperty(prop)
+
+// Адрес сервера для релиза: переменная IZYDAY_API_BASE (в GitHub — Settings → Variables).
+val releaseApiBase = System.getenv("IZYDAY_API_BASE") ?: (findProperty("izyday.apiBase") as String?) ?: ""
 
 plugins {
     id("com.android.application")
@@ -21,22 +26,29 @@ android {
         applicationId = "app.izyday"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        // в GitHub Actions версия берётся из тега v1.2.3 и номера сборки
+        versionCode = System.getenv("IZYDAY_VERSION_CODE")?.toInt() ?: 1
+        versionName = System.getenv("IZYDAY_VERSION_NAME") ?: "1.0.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            secret("IZYDAY_KEYSTORE_FILE", "storeFile")?.let { storeFile = rootProject.file(it) }
+            storePassword = secret("IZYDAY_KEYSTORE_PASSWORD", "storePassword")
+            keyAlias = secret("IZYDAY_KEY_ALIAS", "keyAlias")
+            keyPassword = storePassword // PKCS12: пароль ключа = пароль хранилища
+        }
     }
 
     buildTypes {
         debug {
             // локальный сервер (wrangler dev) из эмулятора
             buildConfigField("String", "API_BASE", "\"http://10.0.2.2:8787\"")
-            buildConfigField("String", "PUBLIC_KEY", "\"$debugPublicKey\"")
             manifestPlaceholders["cleartext"] = "true"
         }
         release {
-            // заменить на адрес Worker после деплоя
-            buildConfigField("String", "API_BASE", "\"https://izyday-api.example.workers.dev\"")
-            // без ключа все лицензии считаются недействительными — приложение заблокируется, а не откроется бесплатно
-            buildConfigField("String", "PUBLIC_KEY", "\"$releasePublicKey\"")
+            buildConfigField("String", "API_BASE", "\"$releaseApiBase\"")
+            signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["cleartext"] = "false"
             isMinifyEnabled = false
         }
@@ -48,6 +60,14 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Не выпускать APK, который не знает адрес сервера или не подписан нашим ключом.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        require(releaseApiBase.startsWith("https://")) { "Не задан IZYDAY_API_BASE (адрес сервера, https://...)" }
+        require(secret("IZYDAY_KEYSTORE_PASSWORD", "storePassword") != null) { "Нет ключа подписи: keys/keystore.properties или секреты GitHub" }
     }
 }
 
@@ -70,7 +90,6 @@ dependencies {
     implementation("androidx.glance:glance-appwidget:1.2.0")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    implementation("com.google.crypto.tink:tink-android:1.24.0") // Ed25519 на Android 8+ (встроенный есть только с 13)
 
     testImplementation("junit:junit:4.13.2")
 }

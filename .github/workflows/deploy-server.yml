@@ -1,0 +1,36 @@
+# Деплой сервера на Cloudflare при изменениях в server/ на ветке main (или вручную: Actions → Run workflow).
+# Нужны секреты: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, IZYDAY_ADMIN_TOKEN.
+# Перед первым запуском: создать базу (wrangler d1 create izyday) и вписать её id в server/wrangler.toml.
+name: Деплой сервера
+
+on:
+  push:
+    branches: [main]
+    paths: ["server/**"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Тесты
+        run: node --test "test/**/*.test.ts"
+      - name: Таблицы базы (безопасно повторять)
+        run: npx wrangler d1 execute izyday --remote --file=schema.sql
+      - name: Деплой
+        run: npx wrangler deploy
+      - name: Пароль админки
+        env:
+          ADMIN: ${{ secrets.IZYDAY_ADMIN_TOKEN }}
+        run: echo "$ADMIN" | npx wrangler secret put ADMIN_TOKEN

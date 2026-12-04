@@ -111,7 +111,7 @@
     <string name="change_group">Сменить группу</string>
     <string name="sync_now">Обновить расписание сейчас</string>
     <string name="about">О приложении</string>
-    <string name="about_text">izyday %1$s. Неофициальное приложение: расписание берётся с открытого сайта академии. Вопросы и покупка кода: Telegram @%2$s</string>
+    <string name="about_text">izyday %1$s. Неофициальное приложение: расписание берётся с открытого сайта академии. Бесплатно. Вопросы и предложения: Telegram @%2$s</string>
     <string name="update_available">Доступна новая версия</string>
     <string name="download">Скачать</string>
 
@@ -171,32 +171,4 @@
         <item quantity="other">Расписание изменилось: %1$d пары</item>
     </plurals>
 
-    <!-- Доступ -->
-    <string name="pay_trial_over">Пробный период закончился</string>
-    <string name="pay_trial_over_text">Чтобы и дальше пользоваться расписанием и виджетом, введите код активации.</string>
-    <string name="pay_license_over">Срок кода закончился</string>
-    <string name="pay_license_over_text">Код действовал 12 месяцев. Чтобы продолжить, введите новый код.</string>
-    <string name="pay_missing">Нужен интернет</string>
-    <string name="pay_missing_text">Подключитесь к интернету, чтобы начать бесплатный пробный период (3 дня).</string>
-    <string name="pay_clock">Проверьте дату и время</string>
-    <string name="pay_clock_text">Похоже, часы телефона переведены назад. Подключитесь к интернету — приложение сверит время с сервером.</string>
-    <string name="pay_invalid">Доступ не подтверждён</string>
-    <string name="pay_invalid_text">Не удалось проверить лицензию. Введите код ещё раз — если он уже активирован на этом телефоне, доступ вернётся с прежним сроком.</string>
-    <string name="pay_enter_code">Ввести код</string>
-    <string name="pay_enter_code_text">Код откроет приложение на 12 месяцев с момента ввода. Работает на одном телефоне.</string>
-    <string name="pay_check_online">Проверить подключение</string>
-    <string name="pay_price">Код: %1$d %2$s на %3$s</string>
-    <string name="pay_how">Напишите в Telegram — пришлём код после оплаты.</string>
-    <string name="pay_telegram">Написать @%1$s</string>
-    <string name="pay_code_field">Код активации</string>
-    <string name="pay_activate">Активировать</string>
-    <string name="pay_data_safe">Ваши правки и настройки сохранены и вернутся после активации.</string>
-    <string name="banner_trial">Пробный период: осталось %1$d дн.</string>
-    <string name="banner_license_ends">Код закончится через %1$d дн.</string>
-    <string name="banner_renew">Продлить</string>
-    <string name="license_title">Доступ</string>
-    <string name="license_until">Код действует до %1$s</string>
-    <string name="license_trial_until">Пробный период до %1$s</string>
-    <string name="widget_locked">Пробный период закончился — введите код</string>
-    <string name="widget_locked_other">Откройте приложение, чтобы продолжить</string>
 </resources>

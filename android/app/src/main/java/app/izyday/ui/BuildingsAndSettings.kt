@@ -111,7 +111,6 @@ fun SettingsScreen(vm: AppViewModel, onChangeGroup: () -> Unit) {
                 trailingContent = { TextButton(onClick = onChangeGroup) { Text(stringResource(R.string.change_group)) } },
             )
         }
-        item { LicenseRow(vm) }
         item {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.road_title)) },

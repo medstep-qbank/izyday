@@ -49,7 +49,6 @@ fun TodayScreen(vm: AppViewModel, onOpen: (String) -> Unit) {
     PullToRefreshBox(isRefreshing = syncing, onRefresh = { vm.sync() }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
             item { SyncStatus(vm) }
-            item { LicenseBanner(vm) }
             item {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (current != null) BigCard(

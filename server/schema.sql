@@ -31,27 +31,3 @@ CREATE TABLE IF NOT EXISTS buildings (
   name TEXT PRIMARY KEY,
   address TEXT
 );
-
--- Коды активации: хранится только SHA-256
-CREATE TABLE IF NOT EXISTS codes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  code_hash TEXT NOT NULL UNIQUE,
-  status TEXT NOT NULL DEFAULT 'new',   -- new | activated | revoked
-  device_id_hash TEXT,
-  activated_at INTEGER,
-  expires_at INTEGER,                   -- не сбрасывается при смене телефона
-  created_at INTEGER NOT NULL
-);
-
--- Пробный период
-CREATE TABLE IF NOT EXISTS trials (
-  device_id_hash TEXT PRIMARY KEY,
-  first_seen INTEGER NOT NULL
-);
-
--- Попытки активации для ограничения частоты
-CREATE TABLE IF NOT EXISTS attempts (
-  key TEXT NOT NULL,
-  ts INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS attempts_key_ts ON attempts (key, ts);

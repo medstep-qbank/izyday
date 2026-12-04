@@ -40,15 +40,13 @@ class IzyWidget : GlanceAppWidget() {
         // данные — потоком: правки и синхронизация сразу видны в виджете
         val snapFlow = repo.prefs.settings.flatMapLatest { s ->
             val g = s.groupId ?: return@flatMapLatest flowOf<Snapshot?>(null)
-            combine(repo.schedule(g), repo.buildings) { l, b -> Snapshot(l, b, s.road, repo.status(s), s) }
+            combine(repo.schedule(g), repo.buildings) { l, b -> Snapshot(l, b, s.road) }
         }
         val first = snapFlow.first()
         provideContent {
             currentState(Widgets.STAMP) // чтение состояния: смена «штампа» перерисовывает виджет
             val snap by snapFlow.collectAsState(first)
-            // статус доступа считаем при каждой перерисовке: срок мог истечь, пока данные не менялись
-            val live = snap?.let { it.copy(license = repo.status(it.settings)) }
-            GlanceTheme { Content(context, live, Instant.now(), LocalSize.current.width >= WIDE.width) }
+            GlanceTheme { Content(context, snap, Instant.now(), LocalSize.current.width >= WIDE.width) }
         }
     }
 }
@@ -76,12 +74,6 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
         if (snap == null) {
             Label(context.getString(R.string.app_name))
             Line(context.getString(R.string.widget_pick_group))
-            return@Column
-        }
-        if (snap.locked) {
-            Label(context.getString(R.string.app_name))
-            val trialOver = (snap.license as? LicenseStatus.Expired)?.payload?.type == "trial"
-            Line(context.getString(if (trialOver) R.string.widget_locked else R.string.widget_locked_other), maxLines = 3)
             return@Column
         }
         val (current, next) = nowAndNext(snap.lessons, now)

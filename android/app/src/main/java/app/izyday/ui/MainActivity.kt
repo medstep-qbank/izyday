@@ -35,7 +35,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         app.izyday.widget.Widgets.refreshLater(this) // заодно чиним виджет, если будильник опоздал
-        vm.bumpClock()
     }
 
     companion object { const val EXTRA_TODAY = "today" }
@@ -51,18 +50,14 @@ private enum class Tab(val title: Int, val icon: androidx.compose.ui.graphics.ve
 @Composable
 private fun Root(vm: AppViewModel, todayRequests: Int) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val license by vm.license.collectAsStateWithLifecycle()
     var picking by rememberSaveable { mutableStateOf(false) }
     val s = settings ?: return // DataStore ещё читается
-    val l = license ?: return
 
     Surface(Modifier.fillMaxSize()) {
         when {
             s.groupId == null -> Onboarding(vm)
             picking -> GroupPicker(vm, onDone = { picking = false }, onBack = { picking = false })
             !s.setupDone -> SetupSteps(vm)
-            // доступ закончился — расписание скрыто, но правки и настройки остаются в базе
-            l !is app.izyday.core.LicenseStatus.Active -> Paywall(vm, l)
             else -> Tabs(vm, todayRequests, onChangeGroup = { picking = true })
         }
     }

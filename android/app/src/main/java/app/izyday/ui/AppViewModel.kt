@@ -27,24 +27,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .flatMapLatest { g -> if (g == null) flowOf(emptyList()) else repo.weeks(g) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    /** Статус доступа; пересчитывается раз в 30 секунд, чтобы срок истёк вовремя и без перезапуска. */
-    val license: StateFlow<LicenseStatus?> = combine(repo.prefs.settings, flow { while (true) { emit(Unit); kotlinx.coroutines.delay(30_000) } }) { s, _ -> repo.status(s) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    val activating = MutableStateFlow(false)
-    val activationError = MutableStateFlow<String?>(null)
-    val activated = MutableStateFlow(0) // счётчик успешных активаций
-
-    fun activate(code: String) = viewModelScope.launch {
-        if (activating.value || code.isBlank()) return@launch
-        activating.value = true
-        activationError.value = null
-        try { repo.activate(code); activated.value++ }
-        catch (e: Exception) { activationError.value = e.message ?: e.javaClass.simpleName }
-        activating.value = false
-    }
-
-    fun bumpClock() = viewModelScope.launch { repo.bumpMaxSeen() }
-
     val syncing = MutableStateFlow(false)
     val error = MutableStateFlow<String?>(null)
 
