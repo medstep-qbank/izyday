@@ -17,6 +17,9 @@ jobs:
       - name: Тесты сервера (парсер, время)
         working-directory: server
         run: node --test "test/**/*.test.ts"
+      - name: Тесты веб-версии (правки, дорога, время)
+        working-directory: web
+        run: node --test test/
 
   android:
     runs-on: ubuntu-latest

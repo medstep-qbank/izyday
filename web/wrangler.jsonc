@@ -1,0 +1,10 @@
+// Сайт izyday (веб-версия для iPhone): статические файлы на Cloudflare Workers.
+// Выкладка: cd web && ../server/node_modules/.bin/wrangler deploy
+{
+  "name": "izyday",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "single-page-application"
+  }
+}
