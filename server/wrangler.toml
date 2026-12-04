@@ -6,7 +6,7 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "izyday"
 # заменить на id из `wrangler d1 create izyday` перед деплоем
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "4bc26b95-fe40-41e8-8aa5-6453a5176d69"
 
 [triggers]
 # Пн/Ср/Пт 00:00–05:50 по Бишкеку (UTC+6) = Вс/Вт/Чт 18:00–23:50 UTC, каждые 10 минут — порциями
