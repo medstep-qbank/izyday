@@ -150,6 +150,9 @@
     <string name="widget_then">Далее %1$s · %2$s</string>
     <string name="widget_leave_at">Выйти в %1$s</string>
     <string name="widget_in">через</string>
+    <string name="widget_left">осталось</string>
+    <string name="widget_until_start">до начала</string>
+    <string name="widget_later_today">Потом сегодня</string>
     <string name="widget_add_title">Виджет на главный экран</string>
     <string name="widget_add_text">Виджет показывает текущую и следующую пару и когда выходить — не нужно открывать приложение.</string>
     <string name="widget_add">Добавить виджет</string>
