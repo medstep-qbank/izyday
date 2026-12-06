@@ -3,7 +3,16 @@
 /*CONFIG*/
 /*CORE*/
 
-const C1 = new Color("#5b4bff"), C2 = new Color("#c057ff"), WHITE = Color.white(), SOFT = new Color("#ffffff", 0.8), CORAL = new Color("#ff6a4d");
+// Цвета и шрифты — как на сайте izyday
+const HERO = ["#5b4bff", "#8a52ff", "#c057ff"], CALM = ["#12b886", "#3bc9db"];
+const WHITE = Color.white(), SOFT = new Color("#ffffff", 0.82), GLASS = new Color("#ffffff", 0.2), CORAL = new Color("#ff6a4d");
+const F = {
+  label: () => Font.boldRoundedSystemFont(10),
+  title: (s) => Font.heavyRoundedSystemFont(s),
+  big: (s) => Font.heavyRoundedSystemFont(s),
+  body: (s) => Font.mediumRoundedSystemFont(s),
+  bold: (s) => Font.boldRoundedSystemFont(s),
+};
 
 /** Неделя с сервера; без интернета — последняя сохранённая копия. */
 async function fetchWeek(week) {
@@ -18,82 +27,189 @@ async function fetchWeek(week) {
   return fm.fileExists(path) ? JSON.parse(fm.readString(path)) : null;
 }
 
-function text(stack, s, size, opts = {}) {
+// ---------- кирпичики ----------
+function gradient(colors) {
+  const g = new LinearGradient();
+  g.colors = colors.map((c) => new Color(c));
+  g.locations = colors.map((_, i) => i / (colors.length - 1));
+  g.startPoint = new Point(0, 0);
+  g.endPoint = new Point(1, 1);
+  return g;
+}
+function txt(stack, s, font, color = WHITE, lines = 1) {
   const t = stack.addText(s);
-  t.font = opts.bold ? Font.boldSystemFont(size) : Font.systemFont(size);
-  t.textColor = opts.color ?? WHITE;
-  t.lineLimit = opts.lines ?? 1;
-  t.minimumScaleFactor = 0.7;
+  t.font = font; t.textColor = color; t.lineLimit = lines; t.minimumScaleFactor = 0.6;
   return t;
 }
-function timer(stack, prefix, ms, size, color = WHITE) {
-  const row = stack.addStack();
-  row.centerAlignContent();
-  text(row, prefix, size, { color });
-  const d = row.addDate(new Date(ms));
-  d.applyTimerStyle(); // живой отсчёт — ведёт сама iOS
-  d.font = Font.boldSystemFont(size);
-  d.textColor = color;
+/** Полупрозрачная плашка-метка, как «СЛЕДУЮЩАЯ ПАРА · 07:40» на сайте. */
+function pill(stack, s, bg = GLASS, font = F.label()) {
+  const p = stack.addStack();
+  p.backgroundColor = bg; p.cornerRadius = 9; p.setPadding(3, 8, 3, 8);
+  txt(p, s, font);
+  return p;
 }
-const place = (l) => [l.building, l.room].filter(Boolean).join(", ");
+function symbol(stack, name, size, color = SOFT) {
+  const sym = SFSymbol.named(name);
+  if (!sym) return;
+  sym.applyFont(Font.systemFont(size));
+  const img = stack.addImage(sym.image);
+  img.imageSize = new Size(size, size); img.tintColor = color;
+}
+function placeRow(stack, l, size) {
+  const p = [l.building, l.room].filter(Boolean).join(", ");
+  if (!p) return;
+  const row = stack.addStack();
+  row.centerAlignContent(); row.spacing = 3;
+  symbol(row, "mappin.and.ellipse", size);
+  txt(row, p, F.body(size), SOFT);
+}
+/** Живой отсчёт (ведёт сама iOS) с подписью. */
+function countdown(stack, ms, size, caption) {
+  const row = stack.addStack();
+  row.bottomAlignContent(); row.spacing = 6;
+  const d = row.addDate(new Date(ms));
+  d.applyTimerStyle(); d.font = F.big(size); d.textColor = WHITE; d.minimumScaleFactor = 0.6;
+  if (caption) txt(row, caption, F.body(Math.round(size * 0.42)), SOFT);
+}
+/** Полоса прогресса пары — рисуем картинкой. */
+function progress(stack, part, width) {
+  const h = 6, ctx = new DrawContext();
+  ctx.size = new Size(width, h); ctx.opaque = false; ctx.respectScreenScale = true;
+  const bar = (w, color) => { const p = new Path(); p.addRoundedRect(new Rect(0, 0, w, h), h / 2, h / 2); ctx.addPath(p); ctx.setFillColor(color); ctx.fillPath(); };
+  bar(width, GLASS);
+  bar(Math.max(h, width * Math.min(1, Math.max(0, part))), WHITE);
+  const img = stack.addImage(ctx.getImage());
+  img.imageSize = new Size(width, h);
+}
+/** Оранжевая плашка «Выйти в 07:00 / через 12:34». */
+function leavePill(stack, lv, now, compact) {
+  const p = stack.addStack();
+  p.backgroundColor = CORAL; p.cornerRadius = 11; p.setPadding(5, 9, 5, 9); p.layoutVertically();
+  txt(p, "Выйти в " + hhmm(lv.at), F.bold(compact ? 12 : 13));
+  if (lv.at > now) {
+    const r = p.addStack(); r.spacing = 3;
+    txt(r, "через", F.body(10), SOFT);
+    const d = r.addDate(new Date(lv.at)); d.applyTimerStyle(); d.font = F.bold(10); d.textColor = SOFT;
+  }
+}
+function header(w, label, compact) {
+  const top = w.addStack();
+  top.centerAlignContent();
+  pill(top, label.toUpperCase());
+  top.addSpacer();
+  if (!compact) txt(top, "izyday", F.bold(11), SOFT);
+}
 
+// ---------- сам виджет ----------
 async function build() {
-  const w = new ListWidget();
-  const g = new LinearGradient();
-  g.colors = [C1, C2]; g.locations = [0, 1];
-  w.backgroundGradient = g;
-  w.setPadding(14, 14, 14, 14);
-  if (CONFIG.site) w.url = CONFIG.site;
-  const small = config.widgetFamily === "small";
-
+  const fam = config.widgetFamily || "medium";
+  const small = fam === "small", large = fam === "large", lock = fam.startsWith("accessory");
   const now = Date.now(), today = todayStr(now), monday = mondayOf(today);
   const weeks = (await Promise.all([monday, addDays(monday, 7)].map((m) => fetchWeek(isoWeek(m))))).filter(Boolean);
   const all = merge(weeks.flatMap((x) => x.lessons), CONFIG.overrides || {}, CONFIG.customs || [], new Set(weeks.map((x) => x.monday)), CONFIG.groupId);
   const { current, next } = nowAndNext(all, now);
   const nextToday = next && next.date === today ? next : null;
+  const leaveOf = (l) => leaveFor(l, all, CONFIG.buildings || {}, CONFIG.road);
   const moments = [now + 15 * 60e3];
 
-  text(w, "izyday · " + (CONFIG.groupTitle || ""), 11, { color: SOFT });
-  w.addSpacer(6);
+  const w = new ListWidget();
+  if (CONFIG.site) w.url = CONFIG.site;
+
+  // экран блокировки: только текст, система сама красит
+  if (lock) {
+    const l = current || nextToday;
+    if (!l) txt(w, next ? `Завтра ${next.startTime} · ${next.subject}` : "Пар нет", F.bold(13), WHITE, 3);
+    else {
+      txt(w, (current ? "Сейчас · до " + current.endTime : "Далее · " + l.startTime), F.bold(12));
+      txt(w, l.subject, F.body(13), WHITE, 1);
+      const lv = !current && leaveOf(l);
+      if (lv) txt(w, "Выйти в " + hhmm(lv.at), F.bold(13));
+      moments.push(instantOf(l.date, current ? l.endTime : l.startTime));
+    }
+    w.refreshAfterDate = new Date(Math.min(...moments.filter((m) => m > now + 60e3)));
+    return w;
+  }
+
+  w.setPadding(small ? 14 : 16, 16, small ? 14 : 16, 16);
+  const titleSize = small ? 15 : 18, bigSize = small ? 26 : 32;
 
   if (!weeks.length) {
-    text(w, "Нет данных", 16, { bold: true });
-    text(w, "Откройте виджет с интернетом", 12, { color: SOFT, lines: 2 });
+    w.backgroundGradient = gradient(HERO);
+    header(w, "izyday", small);
+    w.addSpacer();
+    txt(w, "Нет данных", F.title(titleSize));
+    txt(w, "Откройте виджет, когда будет интернет", F.body(12), SOFT, 2);
   } else if (current) {
-    const end = instantOf(current.date, current.endTime);
-    moments.push(end);
-    text(w, "СЕЙЧАС · ДО " + current.endTime, 11, { bold: true, color: SOFT });
-    text(w, current.subject, small ? 15 : 17, { bold: true, lines: 2 });
-    if (place(current)) text(w, place(current), 12, { color: SOFT });
-    w.addSpacer(4);
-    timer(w, "осталось ", end, 13);
+    const s = instantOf(current.date, current.startTime), e = instantOf(current.date, current.endTime);
+    moments.push(e);
+    w.backgroundGradient = gradient(HERO);
+    header(w, "● Сейчас · до " + current.endTime, small);
+    w.addSpacer(small ? 6 : 8);
+    txt(w, current.subject, F.title(titleSize), WHITE, 2);
+    w.addSpacer(2);
+    placeRow(w, current, small ? 10 : 12);
+    w.addSpacer();
+    countdown(w, e, bigSize, small ? "" : "осталось");
+    w.addSpacer(6);
+    progress(w, (now - s) / (e - s), small ? 120 : 290);
     if (!small && nextToday) {
-      w.addSpacer(4);
-      const lv = leaveFor(nextToday, all, CONFIG.buildings || {}, CONFIG.road);
-      text(w, `Дальше ${nextToday.startTime} · ${nextToday.subject}${lv ? " · выйти в " + hhmm(lv.at) : ""}`, 12, { color: SOFT });
+      w.addSpacer(6);
+      const lv = leaveOf(nextToday);
+      txt(w, `Дальше ${nextToday.startTime} · ${nextToday.subject}${lv ? " · выйти в " + hhmm(lv.at) : ""}`, F.body(11), SOFT);
     }
   } else if (nextToday) {
-    const start = instantOf(nextToday.date, nextToday.startTime);
-    const lv = leaveFor(nextToday, all, CONFIG.buildings || {}, CONFIG.road);
+    const start = instantOf(nextToday.date, nextToday.startTime), lv = leaveOf(nextToday);
     moments.push(start);
     if (lv) moments.push(lv.at);
-    text(w, "СЛЕДУЮЩАЯ · " + nextToday.startTime, 11, { bold: true, color: SOFT });
-    text(w, nextToday.subject, small ? 15 : 17, { bold: true, lines: 2 });
-    if (place(nextToday)) text(w, place(nextToday), 12, { color: SOFT });
-    w.addSpacer(4);
-    if (lv && lv.at > now) {
-      text(w, "Выйти в " + hhmm(lv.at) + (lv.routes && !small ? " · " + lv.routes : ""), 13, { bold: true, color: CORAL });
-      timer(w, "через ", lv.at, 12, SOFT);
-    } else timer(w, "через ", start, 13);
+    w.backgroundGradient = gradient(HERO);
+    header(w, "Следующая · " + nextToday.startTime, small);
+    w.addSpacer(small ? 6 : 8);
+    txt(w, nextToday.subject, F.title(titleSize), WHITE, 2);
+    w.addSpacer(2);
+    placeRow(w, nextToday, small ? 10 : 12);
+    w.addSpacer();
+    if (lv && lv.at > now - 60e3) {
+      const row = w.addStack();
+      row.centerAlignContent(); row.spacing = 8;
+      leavePill(row, lv, now, small);
+      if (!small && lv.routes) pill(row, lv.routes, GLASS, F.bold(12));
+      if (!small) { row.addSpacer(); countdown(row, start, 22, ""); }
+    } else countdown(w, start, bigSize, small ? "" : "до начала");
   } else {
-    text(w, "Пар сегодня больше нет", small ? 15 : 17, { bold: true, lines: 2 });
+    w.backgroundGradient = gradient(CALM);
+    header(w, "Свободно", small);
+    w.addSpacer(small ? 6 : 8);
+    txt(w, all.some((l) => l.date === today) ? "Пар больше нет 🎉" : "Сегодня пар нет 🌿", F.title(titleSize), WHITE, 2);
+    w.addSpacer();
     if (next) {
-      const tomorrow = next.date === addDays(today, 1);
       const wd = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"][dow(next.date)];
-      text(w, `${tomorrow ? "Завтра" : wd + " " + next.date.slice(8) + "." + next.date.slice(5, 7)} первая в ${next.startTime}`, 13, { color: SOFT, lines: 2 });
-      if (!small) text(w, next.subject, 12, { color: SOFT });
-    } else text(w, "Впереди пар не видно", 13, { color: SOFT });
+      const when = next.date === addDays(today, 1) ? "Завтра" : `${wd} ${next.date.slice(8)}.${next.date.slice(5, 7)}`;
+      txt(w, `${when} первая в ${next.startTime}`, F.bold(small ? 12 : 14));
+      if (!small) txt(w, next.subject, F.body(12), SOFT);
+    } else txt(w, "Впереди пар не видно", F.body(13), SOFT);
   }
+
+  // большой виджет: остальные пары дня лентой
+  if (large && weeks.length) {
+    const rest = all.filter((l) => l.date === today && instantOf(l.date, l.endTime) > now && l !== current && l !== nextToday);
+    if (rest.length) {
+      w.addSpacer(12);
+      txt(w, "ПОТОМ СЕГОДНЯ", F.label(), SOFT);
+      w.addSpacer(4);
+      for (const l of rest.slice(0, 4)) {
+        const row = w.addStack();
+        row.backgroundColor = GLASS; row.cornerRadius = 12; row.setPadding(6, 10, 6, 10); row.spacing = 10; row.centerAlignContent();
+        txt(row, l.startTime, F.bold(13));
+        const col = row.addStack(); col.layoutVertically();
+        txt(col, l.subject + (l.cancelled ? " (отменена)" : ""), F.bold(12));
+        const p = [l.building, l.room].filter(Boolean).join(", ");
+        if (p) txt(col, p, F.body(10), SOFT);
+        row.addSpacer();
+        w.addSpacer(5);
+      }
+    }
+  }
+
   // перерисоваться к ближайшему важному моменту (iOS может немного сдвинуть)
   w.refreshAfterDate = new Date(Math.min(...moments.filter((m) => m > now + 60e3)));
   return w;
