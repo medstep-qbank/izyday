@@ -182,6 +182,7 @@ private fun NowHero(l: ShownLesson, now: Instant, onOpen: (String) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NextHero(l: ShownLesson, leave: app.izyday.core.Leave?, now: Instant, onOpen: (String) -> Unit, onRoute: (String) -> Unit) {
+    val context = LocalContext.current
     val start = BishkekTime.instantOf(l.date, l.startTime)
     HeroCard(onClick = { onOpen(l.id) }) {
         HeroLabel(stringResource(R.string.next_pair_at, l.startTime))
@@ -198,7 +199,7 @@ private fun NextHero(l: ShownLesson, leave: app.izyday.core.Leave?, now: Instant
                 )
             }
             l.address?.let { a -> GhostPill(stringResource(R.string.route)) { onRoute(a) } }
-            leave?.routes?.let { GhostPill(it) }
+            leave?.routes?.let { GhostPill(stringResource(R.string.bus_pill, it)) { openBusTracker(context) } }
         }
     }
 }

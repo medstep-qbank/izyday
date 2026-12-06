@@ -141,6 +141,8 @@
     <string name="leave_at">Выйти в %1$s</string>
     <string name="leave_now_after">Выйти сразу после пары</string>
     <string name="route">Маршрут</string>
+    <string name="bus_pill">🚌 %1$s · где он?</string>
+    <string name="where_bus">Где сейчас %1$s — «Мой город»</string>
 
     <!-- Виджет -->
     <string name="widget_description">Сейчас и следующая пара, когда выходить</string>

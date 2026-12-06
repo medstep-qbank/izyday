@@ -83,6 +83,7 @@ fun LessonDialog(vm: AppViewModel, l: ShownLesson, onEdit: () -> Unit, onClose: 
 
         Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.edit)) }
         l.address?.let { a -> OutlinedButton(onClick = { openAddress(context, a) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_map)) } }
+        leave?.routes?.let { OutlinedButton(onClick = { openBusTracker(context) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.where_bus, it)) } }
         if (l.override != null) TextButton(onClick = { vm.resetOverride(l.id); if (l.origin == Origin.ORPHAN) onClose() }) { Text(stringResource(R.string.reset_edit)) }
         l.custom?.let { c -> TextButton(onClick = { vm.deleteCustom(c.id); onClose() }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) } }
     }

@@ -231,6 +231,16 @@ fun GhostPill(text: String, onClick: (() -> Unit)? = null) = Text(
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 14.dp, vertical = 12.dp),
 )
 
+/** «Мой город» мэрии (где сейчас автобус); если не установлен — карта транспорта мэрии в браузере. */
+fun openBusTracker(context: Context) {
+    val app = context.packageManager.getLaunchIntentForPackage("kg.cdt.townsman")
+    try {
+        context.startActivity((app ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://e-meria.kg/transport-map"))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.no_maps, Toast.LENGTH_SHORT).show()
+    }
+}
+
 /** 2ГИС, если установлен; иначе любое приложение карт; иначе 2ГИС в браузере. */
 fun openAddress(context: Context, address: String) {
     val q = Uri.encode("Бишкек, $address")

@@ -126,7 +126,7 @@ function nextHero(l, all, now, label) {
     <div class="big num"><b>${duration(start - now)}</b><span>до начала</span></div>
     ${leave || l.address ? `<div class="leave">${leave ? `<span class="pill-accent">${I(MODES[state.settings.road.mode]?.[1] ?? "bus")}<span>Выйти в ${hhmm(leave.at)}<small>${leave.at > now ? "через " + duration(leave.at - now) : "пора выходить!"}</small></span></span>` : ""}
       ${l.address ? `<button class="pill-ghost" data-a="route" data-v="${esc(l.address)}">${I("route")}Маршрут</button>` : ""}
-      ${leave?.routes ? `<span class="pill-ghost">${esc(leave.routes)}</span>` : ""}</div>` : ""}</div>`;
+      ${leave?.routes ? `<button class="pill-ghost" data-a="bus">🚌 ${esc(leave.routes)} · где он?</button>` : ""}</div>` : ""}</div>`;
 }
 
 function nextMini(l, all, now) {
@@ -245,6 +245,7 @@ function lessonSheet({ id }) {
       ${l.site?.stream ? row("Поток", `${l.site.stream.length} групп`) : ""}</div>
     <button class="btn primary" data-a="edit" data-v="${esc(l.id)}">${I("edit")}Изменить</button>
     ${l.address ? `<button class="btn soft" data-a="route" data-v="${esc(l.address)}">${I("route")}Маршрут в 2ГИС</button>` : ""}
+    ${leave?.routes ? `<button class="btn soft" data-a="bus">🚌 Где сейчас ${esc(leave.routes)} — «Мой город»</button>` : ""}
     ${l.override ? `<button class="btn danger" data-a="reset" data-v="${esc(l.id)}">Сбросить мою правку</button>` : ""}
     ${l.custom ? `<button class="btn danger" data-a="del-custom" data-v="${l.custom.id}">Удалить пару</button>` : ""}`;
 }
@@ -316,6 +317,14 @@ function openRoute(address) {
   location.href = `https://2gis.kg/bishkek/search/${q}`; // на телефоне с 2ГИС ссылка откроется в приложении
 }
 
+/** «Мой город» мэрии — где сейчас автобус. Открытого API нет, поэтому просто открываем их приложение или карту. */
+function openBus() {
+  const map = "https://e-meria.kg/transport-map";
+  location.href = isIOS ? "https://apps.apple.com/kg/app/id1666753278" // если приложение стоит, App Store покажет «Открыть»
+    : isAndroid ? `intent://#Intent;package=kg.cdt.townsman;S.browser_fallback_url=${encodeURIComponent(map)};end`
+    : map;
+}
+
 async function copyWidget() {
   const core = (await (await fetch("core.js")).text()).replace(/^export /gm, "");
   const tpl = await (await fetch("widget.js")).text();
@@ -342,6 +351,7 @@ const actions = {
   add: (v) => { ui.sheet = { kind: "edit", date: v }; },
   close: () => { ui.sheet = null; },
   route: (v) => openRoute(v),
+  bus: () => openBus(),
   keep: (v) => { const l = findLesson(v); state.overrides[l.lessonKey] = keepMine(l.override, l.site); persist("overrides"); },
   reset: (v) => { const l = findLesson(v); delete state.overrides[l.lessonKey]; persist("overrides"); if (l.origin === "orphan") ui.sheet = null; },
   "del-custom": (v) => { state.customs = state.customs.filter((c) => String(c.id) !== v); persist("customs"); ui.sheet = null; },
