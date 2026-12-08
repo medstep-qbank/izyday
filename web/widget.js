@@ -130,8 +130,9 @@ async function build() {
     return w;
   }
 
-  w.setPadding(small ? 14 : 16, 16, small ? 14 : 16, 16);
-  const titleSize = small ? 15 : 18, bigSize = small ? 26 : 32;
+  // средний виджет невысокий: название в 2 строки + крупный отсчёт должны поместиться (на iPhone «3:10:21» обрезался)
+  w.setPadding(large ? 16 : 12, 14, large ? 16 : 12, 14);
+  const titleSize = small ? 14 : large ? 18 : 16, bigSize = small ? 22 : large ? 32 : 24;
 
   if (!weeks.length) {
     w.backgroundGradient = gradient(HERO);
@@ -144,7 +145,7 @@ async function build() {
     moments.push(e);
     w.backgroundGradient = gradient(HERO);
     header(w, "● Сейчас · до " + current.endTime, small);
-    w.addSpacer(small ? 6 : 8);
+    w.addSpacer(large ? 8 : 4);
     txt(w, current.subject, F.title(titleSize), WHITE, 2);
     w.addSpacer(2);
     placeRow(w, current, small ? 10 : 12);
@@ -163,7 +164,7 @@ async function build() {
     if (lv) moments.push(lv.at);
     w.backgroundGradient = gradient(HERO);
     header(w, "Следующая · " + nextToday.startTime, small);
-    w.addSpacer(small ? 6 : 8);
+    w.addSpacer(large ? 8 : 4);
     txt(w, nextToday.subject, F.title(titleSize), WHITE, 2);
     w.addSpacer(2);
     placeRow(w, nextToday, small ? 10 : 12);
@@ -178,7 +179,7 @@ async function build() {
   } else {
     w.backgroundGradient = gradient(CALM);
     header(w, "Свободно", small);
-    w.addSpacer(small ? 6 : 8);
+    w.addSpacer(large ? 8 : 4);
     txt(w, all.some((l) => l.date === today) ? "Пар больше нет 🎉" : "Сегодня пар нет 🌿", F.title(titleSize), WHITE, 2);
     w.addSpacer();
     if (next) {
