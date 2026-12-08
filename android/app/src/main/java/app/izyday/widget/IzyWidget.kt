@@ -99,10 +99,8 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
                 Title(current.subject)
                 PlaceRow(current)
                 Spacer(GlanceModifier.defaultWeight())
-                Row(verticalAlignment = Alignment.Bottom) {
-                    BigCountdown(context, end, now)
-                    if (wide) Line("  " + context.getString(R.string.widget_left))
-                }
+                if (wide) Line(context.getString(R.string.widget_left))
+                BigCountdown(context, end, now)
                 Spacer(GlanceModifier.height(6.dp))
                 val part = (now.toEpochMilli() - start.toEpochMilli()).toFloat() / (end.toEpochMilli() - start.toEpochMilli())
                 LinearProgressIndicator(
@@ -136,9 +134,9 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
                         Text(leave.routes, style = TextStyle(color = WHITE, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                             modifier = GlanceModifier.background(ImageProvider(R.drawable.widget_glass)).padding(horizontal = 9.dp, vertical = 5.dp), maxLines = 1)
                     }
-                } else Row(verticalAlignment = Alignment.Bottom) {
+                } else {
+                    if (wide) Line(context.getString(R.string.widget_until_start))
                     BigCountdown(context, start, now)
-                    if (wide) Line("  " + context.getString(R.string.widget_until_start))
                 }
             }
             else -> {
@@ -215,13 +213,14 @@ private fun PlaceRow(l: ShownLesson) {
 
 /** Живой обратный отсчёт без пробуждений приложения: его ведёт сам лаунчер (Chronometer). */
 @Composable
-private fun Countdown(context: Context, target: Instant, now: Instant, layout: Int = R.layout.widget_chrono) {
+private fun Countdown(context: Context, target: Instant, now: Instant, layout: Int = R.layout.widget_chrono, height: Int = 16) {
     val rv = RemoteViews(context.packageName, layout).apply {
         setChronometer(R.id.chrono, SystemClock.elapsedRealtime() + (target.toEpochMilli() - now.toEpochMilli()), null, true)
         setChronometerCountDown(R.id.chrono, true)
     }
-    AndroidRemoteViews(rv)
+    // без точной высоты блок с хронометром растягивается на весь виджет и выталкивает остальное за край
+    AndroidRemoteViews(rv, GlanceModifier.height(height.dp))
 }
 
 @Composable
-private fun BigCountdown(context: Context, target: Instant, now: Instant) = Countdown(context, target, now, R.layout.widget_chrono_big)
+private fun BigCountdown(context: Context, target: Instant, now: Instant) = Countdown(context, target, now, R.layout.widget_chrono_big, 36)
