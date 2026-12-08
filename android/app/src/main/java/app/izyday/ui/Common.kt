@@ -48,7 +48,7 @@ object Izy {
     val Amber = Color(0xFFF59F00)
     val Danger = Color(0xFFE5484D)
     val Hero = Brush.linearGradient(listOf(Color(0xFF5B4BFF), Color(0xFF8A52FF), Color(0xFFC057FF)))
-    val Calm = Brush.linearGradient(listOf(Color(0xFF12B886), Color(0xFF3BC9DB)))
+    val Calm = Brush.linearGradient(listOf(Color(0xFF0A0F24), Color(0xFF141B3D), Color(0xFF1E2A5A)))
 }
 
 private val LightColors = lightColorScheme(

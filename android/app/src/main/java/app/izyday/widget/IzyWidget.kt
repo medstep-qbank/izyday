@@ -79,11 +79,10 @@ private fun Content(context: Context, snap: Snapshot?, now: Instant, wide: Boole
     val current = nn?.current
     val next = nn?.next
     val nextToday = next?.takeIf { it.date == today }
-    val free = snap != null && current == null && nextToday == null
 
     Column(
-        GlanceModifier.fillMaxSize().background(ImageProvider(if (free) R.drawable.widget_bg_calm else R.drawable.widget_bg))
-            .cornerRadius(24.dp).padding(14.dp).clickable(open),
+        GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_bg))
+            .cornerRadius(26.dp).padding(14.dp).clickable(open),
     ) {
         when {
             snap == null -> {

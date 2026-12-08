@@ -3,9 +3,9 @@
 /*CONFIG*/
 /*CORE*/
 
-// Цвета и шрифты — как на сайте izyday
-const HERO = ["#5b4bff", "#8a52ff", "#c057ff"], CALM = ["#12b886", "#3bc9db"];
-const WHITE = Color.white(), SOFT = new Color("#ffffff", 0.82), GLASS = new Color("#ffffff", 0.2), CORAL = new Color("#ff6a4d");
+// Стиль iOS 26: тёмно-синее «стекло», полупрозрачные плашки с тонкой светлой кромкой
+const HERO = ["#0a0f24", "#141b3d", "#1e2a5a"], CALM = HERO;
+const WHITE = Color.white(), SOFT = new Color("#ffffff", 0.72), GLASS = new Color("#ffffff", 0.12), EDGE = new Color("#ffffff", 0.22), CORAL = new Color("#ff7a45");
 const F = {
   label: () => Font.boldRoundedSystemFont(10),
   title: (s) => Font.heavyRoundedSystemFont(s),
@@ -44,7 +44,8 @@ function txt(stack, s, font, color = WHITE, lines = 1) {
 /** Полупрозрачная плашка-метка, как «СЛЕДУЮЩАЯ ПАРА · 07:40» на сайте. */
 function pill(stack, s, bg = GLASS, font = F.label()) {
   const p = stack.addStack();
-  p.backgroundColor = bg; p.cornerRadius = 9; p.setPadding(3, 8, 3, 8);
+  p.backgroundColor = bg; p.cornerRadius = 10; p.setPadding(3, 8, 3, 8);
+  if (bg === GLASS) { p.borderColor = EDGE; p.borderWidth = 1; }
   txt(p, s, font);
   return p;
 }
@@ -199,7 +200,8 @@ async function build() {
       w.addSpacer(4);
       for (const l of rest.slice(0, 4)) {
         const row = w.addStack();
-        row.backgroundColor = GLASS; row.cornerRadius = 12; row.setPadding(6, 10, 6, 10); row.spacing = 10; row.centerAlignContent();
+        row.backgroundColor = GLASS; row.borderColor = EDGE; row.borderWidth = 1;
+        row.cornerRadius = 12; row.setPadding(6, 10, 6, 10); row.spacing = 10; row.centerAlignContent();
         txt(row, l.startTime, F.bold(13));
         const col = row.addStack(); col.layoutVertically();
         txt(col, l.subject + (l.cancelled ? " (отменена)" : ""), F.bold(12));

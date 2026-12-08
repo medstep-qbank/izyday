@@ -53,7 +53,7 @@ svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none;
   padding: 10px 14px; border-radius: 14px; box-shadow: 0 8px 20px rgba(255,106,77,.4); }
 .pill-accent small { display: block; font-size: 12px; font-weight: 600; opacity: .9; }
 .pill-ghost { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.2); color: #fff; font-weight: 700; padding: 10px 14px; border-radius: 14px; }
-.hero.calm { background: linear-gradient(135deg, #12b886, #3bc9db); box-shadow: 0 18px 40px rgba(18,184,134,.3); }
+.hero.calm { background: linear-gradient(135deg, #0a0f24, #141b3d 50%, #1e2a5a); box-shadow: 0 18px 40px rgba(10,15,36,.35); border: 1px solid rgba(255,255,255,.14); }
 
 .card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
 .next-mini { margin-top: 14px; display: flex; gap: 14px; align-items: center; }
