@@ -31,3 +31,14 @@ CREATE TABLE IF NOT EXISTS buildings (
   name TEXT PRIMARY KEY,
   address TEXT
 );
+
+-- Анонимный счётчик: случайный номер установки, без личных данных
+CREATE TABLE IF NOT EXISTS installs (
+  id TEXT PRIMARY KEY,          -- случайный номер, придуманный приложением
+  platform TEXT NOT NULL,       -- android | web
+  ip_day TEXT NOT NULL,         -- отпечаток «адрес + день» только для защиты от накрутки; адрес не хранится
+  first_seen INTEGER NOT NULL,
+  last_seen INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS installs_last_seen ON installs (last_seen);
+CREATE INDEX IF NOT EXISTS installs_ip_day ON installs (ip_day);

@@ -1,7 +1,7 @@
 // Те же сценарии, что в Android-тестах: правки, дорога, время по Бишкеку.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { merge, keepMine, nowAndNext, leaveFor, transferKey, isoWeek, mondayOf, todayStr, instantOf, DEFAULT_ROAD } from "../core.js";
+import { usersLabel, merge, keepMine, nowAndNext, leaveFor, transferKey, isoWeek, mondayOf, todayStr, instantOf, DEFAULT_ROAD } from "../core.js";
 
 const W49 = new Set(["2026-11-30"]);
 const lesson = (key, { date = "2026-12-01", start = "08:00", end = "09:30", room = "ауд. 523", building = "Корпус 4" } = {}) => ({
@@ -77,4 +77,12 @@ test("время по Бишкеку и недели", () => {
   assert.equal(isoWeek("2026-12-28"), "2026-W53");
   assert.equal(isoWeek("2027-01-04"), "2027-W01");
   assert.equal(at("08:00"), Date.parse("2026-12-01T02:00:00Z"));
+});
+
+test("надпись о пользователях: честное число, округление вниз, скрыта до 30", () => {
+  assert.equal(usersLabel(undefined), null);
+  assert.equal(usersLabel(29), null);
+  assert.equal(usersLabel(37), 30);
+  assert.equal(usersLabel(149), 100);
+  assert.equal(usersLabel(1234), 1200);
 });

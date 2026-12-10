@@ -48,4 +48,17 @@ assert.equal((await call("PUT", "/v1/admin/buildings", [{ name: "Тестовы�
 assert.ok((await call("GET", "/v1/meta")).data.buildings.some((b: any) => b.name === "Тестовый корпус"));
 step("адреса корпусов сохраняются и уходят в приложение");
 
+const pingId = () => "t-" + crypto.randomUUID();
+const ip = { "CF-Connecting-IP": "10.55.0." + Math.floor(Math.random() * 250) };
+const before = (await call("GET", "/v1/meta")).data.users.month;
+const id1 = pingId();
+assert.equal((await call("POST", "/v1/ping", { id: id1, platform: "android" }, ip)).status, 200);
+assert.equal((await call("POST", "/v1/ping", { id: id1, platform: "android" }, ip)).status, 200);
+assert.equal((await call("GET", "/v1/meta")).data.users.month, before + 1, "повторная отметка той же установки не увеличивает число");
+assert.equal((await call("POST", "/v1/ping", { id: "x", platform: "android" })).status, 400);
+assert.equal((await call("POST", "/v1/ping", { id: pingId(), platform: "iphone-hack" })).status, 400);
+for (let i = 0; i < 6; i++) await call("POST", "/v1/ping", { id: pingId(), platform: "web" }, ip);
+assert.equal((await call("GET", "/v1/meta")).data.users.month, before + 5, "с одного адреса — не больше 5 новых установок в день");
+step("счётчик: повтор не считается, мусор отклоняется, накрутка с одного адреса ограничена");
+
 console.log("\nВсе сценарии прошли.");

@@ -35,6 +35,8 @@ class Prefs(private val context: Context) {
         val setupDone = booleanPreferencesKey("setupDone")
         val notifyLeave = booleanPreferencesKey("notifyLeave")
         val notifyChanges = booleanPreferencesKey("notifyChanges")
+        val install = stringPreferencesKey("installId")
+        val lastPing = stringPreferencesKey("lastPing")
     }
 
     val settings: Flow<Settings> = context.store.data.map {
@@ -54,5 +56,14 @@ class Prefs(private val context: Context) {
     suspend fun setSetupDone() = context.store.edit { it[K.setupDone] = true }
     suspend fun setNotifyLeave(v: Boolean) = context.store.edit { it[K.notifyLeave] = v }
     suspend fun setNotifyChanges(v: Boolean) = context.store.edit { it[K.notifyChanges] = v }
+
+    /** Случайный номер установки для анонимного счётчика: создаётся один раз, ничего не говорит о человеке. */
+    suspend fun installId(): String {
+        var id = ""
+        context.store.edit { id = it[K.install] ?: java.util.UUID.randomUUID().toString().also { v -> it[K.install] = v } }
+        return id
+    }
+    suspend fun pingDue(day: String) = context.store.data.first()[K.lastPing] != day
+    suspend fun setPinged(day: String) = context.store.edit { it[K.lastPing] = day }
 
 }

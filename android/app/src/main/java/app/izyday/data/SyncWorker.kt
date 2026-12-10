@@ -14,6 +14,7 @@ import java.time.Instant
  */
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = try {
+        runCatching { Repo.get(applicationContext).pingDaily() } // студенты, которые смотрят только виджет, тоже считаются
         Repo.get(applicationContext).sync()
         // APPEND_OR_REPLACE: если задачу запустили досрочно, следующая с тем же именем встанет в очередь, а не потеряется
         schedule(applicationContext, policy = ExistingWorkPolicy.APPEND_OR_REPLACE)

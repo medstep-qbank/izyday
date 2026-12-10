@@ -31,6 +31,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val error = MutableStateFlow<String?>(null)
 
     init {
+        viewModelScope.launch { runCatching { repo.pingDaily() } }
         viewModelScope.launch {
             val s = repo.prefs.current()
             if (s.groupId != null) {

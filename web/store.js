@@ -73,6 +73,16 @@ export async function sync() {
   return changed;
 }
 
+/** Раз в день — анонимная отметка в счётчике пользователей (только случайный номер установки). */
+export async function pingDaily() {
+  const day = todayStr();
+  if (localStorage.getItem("izy.lastPing") === day) return;
+  let id = localStorage.getItem("izy.installId");
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem("izy.installId", id); }
+  const res = await fetch(API + "/v1/ping", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, platform: "web" }) });
+  if (res.ok) localStorage.setItem("izy.lastPing", day);
+}
+
 export function chooseGroup(id, title) {
   if (id !== state.settings.groupId) state.weeks = {}; // чужие недели не смешиваем; правки привязаны к группе и остаются
   Object.assign(state.settings, { groupId: id, groupTitle: title, lastSync: 0 });

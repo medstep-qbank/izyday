@@ -100,3 +100,13 @@ export function duration(ms) {
   const m = Math.max(0, Math.ceil(ms / 60e3));
   return m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч ${m % 60} мин`;
 }
+
+/**
+ * Честная надпись «уже более N студентов»: число округляется вниз до красивого.
+ * null — пока пользователей меньше 30, чтобы маленькая цифра не отпугивала.
+ */
+export function usersLabel(n) {
+  if (!(n >= 30)) return null;
+  const step = n >= 1000 ? 100 : n >= 100 ? 50 : 10;
+  return Math.floor(n / step) * step;
+}

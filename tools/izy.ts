@@ -44,6 +44,7 @@ async function main([cmd, arg]: string[]) {
       console.log(`Ссылка на APK: ${m.apkUrl || "—"}`);
       console.log(`Объявление: ${m.announcement || "—"}`);
       console.log(`Корпусов с адресами: ${m.buildings.filter((b: any) => b.address).length}`);
+      console.log(`Пользователей (приложение + сайт): за сутки ${m.users.day}, за неделю ${m.users.week}, за месяц ${m.users.month}`);
       return;
     }
     default:

@@ -101,6 +101,34 @@ async function fetchWeek(env: Env, groupId: string, week: string): Promise<void>
 
 // ---------- публичное API ----------
 
+/** Сколько установок отмечались за сутки, неделю, месяц. */
+async function activeUsers(env: Env) {
+  const now = Date.now();
+  const r = await env.DB.prepare(
+    "SELECT SUM(last_seen > ?1) AS day, SUM(last_seen > ?2) AS week, COUNT(*) AS month FROM installs WHERE last_seen > ?3",
+  ).bind(now - DAY, now - 7 * DAY, now - 30 * DAY).first<{ day: number | null; week: number | null; month: number }>();
+  return { day: r?.day ?? 0, week: r?.week ?? 0, month: r?.month ?? 0 };
+}
+
+const INSTALL_RE = /^[a-z0-9-]{16,64}$/;
+const NEW_INSTALLS_PER_IP_DAY = 5;
+
+/** Анонимная отметка «приложение живо»: только случайный номер установки и платформа. */
+async function ping(req: Request, env: Env) {
+  const { id, platform } = await body(req);
+  if (!INSTALL_RE.test(id ?? "") || !["android", "web"].includes(platform)) return fail(400, "bad_ping", "Некорректная отметка");
+  const now = Date.now();
+  const r = await env.DB.prepare("UPDATE installs SET last_seen = ?2 WHERE id = ?1").bind(id, now).run();
+  if (r.meta.changes) return json({ ok: true });
+  // от накрутки: не больше 5 новых установок в день с одного адреса; храним не адрес, а его отпечаток за этот день
+  const ipDay = (await sha256(new Date(now).toISOString().slice(0, 10) + "|" + (req.headers.get("CF-Connecting-IP") ?? "local"))).slice(0, 16);
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM installs WHERE ip_day = ?").bind(ipDay).first<{ n: number }>();
+  if ((n?.n ?? 0) >= NEW_INSTALLS_PER_IP_DAY) return json({ ok: true, counted: false });
+  await env.DB.prepare("INSERT OR IGNORE INTO installs (id, platform, ip_day, first_seen, last_seen) VALUES (?1, ?2, ?3, ?4, ?4)")
+    .bind(id, platform, ipDay, now).run();
+  return json({ ok: true });
+}
+
 async function meta(env: Env) {
   const [faculties, settings, buildings] = await Promise.all([
     getGroups(env),
@@ -109,7 +137,7 @@ async function meta(env: Env) {
   ]);
   // только известные настройки: старые ключи в базе (например, цена) наружу не уходят
   const known = Object.fromEntries(Object.keys(DEFAULT_SETTINGS).filter((k) => settings?.value && k in settings.value).map((k) => [k, (settings!.value as any)[k]]));
-  return json({ ...DEFAULT_SETTINGS, ...known, faculties, buildings: buildings.results, serverTime: Date.now() });
+  return json({ ...DEFAULT_SETTINGS, ...known, faculties, buildings: buildings.results, users: await activeUsers(env), serverTime: Date.now() });
 }
 
 async function schedule(req: Request, env: Env, url: URL) {
@@ -203,6 +231,7 @@ export default {
     try {
       if (req.method === "GET" && path === "/v1/meta") return await meta(env);
       if (req.method === "GET" && path === "/v1/schedule") return await schedule(req, env, url);
+      if (req.method === "POST" && path === "/v1/ping") return await ping(req, env);
       if (path.startsWith("/v1/admin/")) return await admin(req, env, path);
       return fail(404, "not_found", "Нет такого адреса");
     } catch (e) {

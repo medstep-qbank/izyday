@@ -66,6 +66,20 @@ object Api {
 
     suspend fun meta(): Meta = json.decodeFromString(get("/v1/meta").second!!)
 
+    /** Анонимная отметка «приложение живо» — только случайный номер установки. */
+    suspend fun ping(installId: String): Unit = withContext(Dispatchers.IO) {
+        val c = URL("$base/v1/ping").openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 15_000; c.readTimeout = 15_000
+            c.requestMethod = "POST"; c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            c.outputStream.use { it.write("""{"id":"$installId","platform":"android"}""".toByteArray()) }
+            if (c.responseCode >= 400) throw ApiException(c.responseCode, "ping")
+        } finally {
+            c.disconnect()
+        }
+    }
+
     /** null — не изменилось (304). */
     suspend fun week(groupId: String, week: String, etag: String?): WeekDto? {
         val (code, body) = get("/v1/schedule?group=${URLEncoder.encode(groupId, "UTF-8")}&week=$week", etag?.let { "\"$it\"" })

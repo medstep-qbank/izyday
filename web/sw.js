@@ -1,5 +1,5 @@
 // Офлайн: оболочка приложения из кэша. Данные расписания хранятся в localStorage (store.js), API здесь не кэшируется.
-const VERSION = "izyday-6";
+const VERSION = "izyday-7";
 const SHELL = ["./", "index.html", "app.css", "app.js", "core.js", "store.js", "widget.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

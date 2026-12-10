@@ -1,6 +1,6 @@
 // Веб-версия izyday (PWA). Экраны собираются строками HTML; все данные с сайта экранируются через esc().
-import { todayStr, addDays, dow, mondayOf, instantOf, nowAndNext, leaveFor, keepMine, hhmm, duration, bishkek, transferKey, DEFAULT_ROAD } from "./core.js";
-import { state, persist, lessons, buildingInfo, loadMeta, sync, chooseGroup, APK_URL, API } from "./store.js";
+import { todayStr, addDays, dow, mondayOf, instantOf, nowAndNext, leaveFor, keepMine, hhmm, duration, bishkek, transferKey, DEFAULT_ROAD, usersLabel } from "./core.js";
+import { state, persist, lessons, buildingInfo, loadMeta, sync, chooseGroup, pingDaily, APK_URL, API } from "./store.js";
 
 const $app = document.getElementById("app");
 const ui = { tab: "today", weekOffset: 0, day: null, sheet: null, picker: null, syncing: false, error: null, started: false };
@@ -194,6 +194,7 @@ function landingView() {
   return `<div class="wrap landing">
     <div class="logo"><span class="mark">${I("today")}</span>izyday</div>
     <h1>Расписание КГМА — <em>всегда под рукой</em></h1>
+    ${usersLabel(state.meta?.users?.month) ? `<div class="chip" style="margin:-2px 0 14px">🎓 Уже более ${usersLabel(state.meta.users.month)} студентов КГМА пользуются izyday</div>` : ""}
     <div class="feat"><div>${I("clock")}Что сейчас, что дальше и где</div><div>${I("bus")}Подскажет, когда выходить</div><div>${I("edit")}Сайт ошибся — исправь пару сам</div><div>${I("check")}Бесплатно, работает без интернета</div></div>
     <div class="preview"><div class="hero"><span class="label">Следующая пара · 10:10</span><h2>Нормальная анатомия</h2><div class="place">${I("pin")}Морфо.корпус, ауд. 202</div>
       <div class="leave"><span class="pill-accent">${I("bus")}Выйти в 09:40</span><span class="pill-ghost">№7, №265</span></div></div></div>
@@ -429,3 +430,6 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
 render();
 if (state.settings.groupId && Date.now() - state.settings.lastSync > 6 * 3600e3) doSync();
+pingDaily().catch(() => {});
+// на первом экране показываем число пользователей — для этого нужен свежий /v1/meta
+if (!state.settings.groupId) loadMeta().then(render).catch(() => {});

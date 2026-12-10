@@ -35,6 +35,14 @@ class Repo private constructor(private val context: Context) {
 
     fun weeks(groupId: String) = dao.weeks(groupId)
 
+    /** Раз в день отмечаемся в анонимном счётчике пользователей. */
+    suspend fun pingDaily() {
+        val day = BishkekTime.today().toString()
+        if (!prefs.pingDue(day)) return
+        Api.ping(prefs.installId())
+        prefs.setPinged(day)
+    }
+
     suspend fun refreshMeta(): Meta {
         val m = Api.meta()
         prefs.setMeta(json.encodeToString(m))
