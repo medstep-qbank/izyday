@@ -13,4 +13,4 @@
 
 Выпуск новой версии: `git tag v1.0.1 && git push origin v1.0.1` — GitHub соберёт подписанный APK и выложит его в Releases.
 
-Тесты: `cd server && node --test "test/**/*.test.ts"`, `cd web && node --test test/` и `cd android && ./gradlew testDebugUnitTest`.
+Тесты: `cd server && node --test "test/**/*.test.ts"`, `cd web && node --test "test/*.test.js"` и `cd android && ./gradlew testDebugUnitTest`.
